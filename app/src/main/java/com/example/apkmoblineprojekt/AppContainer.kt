@@ -7,9 +7,11 @@ import com.example.apkmoblineprojekt.data.CalendarSyncingTaskRepository
 import com.example.apkmoblineprojekt.data.FakePlaceSearchRepository
 import com.example.apkmoblineprojekt.data.DataStoreSettingsRepository
 import com.example.apkmoblineprojekt.data.NoteRepository
+import com.example.apkmoblineprojekt.data.PlaceCategoryRepository
 import com.example.apkmoblineprojekt.data.PlaceRepository
 import com.example.apkmoblineprojekt.data.PlaceSearchRepository
 import com.example.apkmoblineprojekt.data.RoomNoteRepository
+import com.example.apkmoblineprojekt.data.RoomPlaceCategoryRepository
 import com.example.apkmoblineprojekt.data.RoomPlaceRepository
 import com.example.apkmoblineprojekt.data.RoomTaskRepository
 import com.example.apkmoblineprojekt.data.SettingsRepository
@@ -31,7 +33,7 @@ import kotlinx.coroutines.SupervisorJob
 /**
  * Ręczne DI (HLD §4). Ekrany znają tylko interfejsy – żeby podpiąć prawdziwą funkcję,
  * wystarczy podmienić implementację tutaj:
- * - zadania, notatki, miejsca (z etykietami): już w Room ([AppDatabase]),
+ * - zadania, notatki, miejsca (z etykietami), własne kategorie: już w Room ([AppDatabase]),
  * - ustawienia: już w DataStore,
  * - wyszukiwanie miejsc: dane przykładowe → Overpass API,
  * - AI: reguły na słowach kluczowych → AiClient (LLM).
@@ -47,6 +49,7 @@ class AppContainer(context: Context) {
     val settingsRepository: SettingsRepository = DataStoreSettingsRepository(context.applicationContext)
     val deviceCalendar: DeviceCalendar = AndroidDeviceCalendar(context.applicationContext)
     val placeRepository: PlaceRepository = RoomPlaceRepository(database.placeDao())
+    val placeCategoryRepository: PlaceCategoryRepository = RoomPlaceCategoryRepository(database.customCategoryDao())
     val geocodingRepository = GeocodingRepository(context.applicationContext)
     val geofenceStore = GeofenceStore(context.applicationContext)
     val geofenceHelper = GeofenceHelper(context.applicationContext, geofenceStore)

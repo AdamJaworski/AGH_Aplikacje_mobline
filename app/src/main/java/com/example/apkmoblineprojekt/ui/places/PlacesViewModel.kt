@@ -2,6 +2,7 @@ package com.example.apkmoblineprojekt.ui.places
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.apkmoblineprojekt.data.PlaceCategoryRepository
 import com.example.apkmoblineprojekt.data.PlaceRepository
 import com.example.apkmoblineprojekt.data.TaskRepository
 import com.example.apkmoblineprojekt.data.model.Place
@@ -19,14 +20,15 @@ data class PlacesUiState(
     val places: List<SavedPlaceItem> = emptyList(),
     /** Etykiety nadane miejscom – do filtrowania listy. */
     val usedLabels: List<String> = emptyList(),
-    /** Etykiety do wyboru w edycji miejsca (gotowe + własne). */
-    val labelChoices: List<String> = emptyList(),
+    /** Własne kategorie użytkownika – razem z wbudowanymi to etykiety do wyboru w edycji miejsca. */
+    val customCategories: List<String> = emptyList(),
     /** Aktywny filtr; `null` – wszystkie miejsca. */
     val selectedLabel: String? = null,
 )
 
 class PlacesViewModel(
     private val placeRepository: PlaceRepository,
+    private val categoryRepository: PlaceCategoryRepository,
     taskRepository: TaskRepository,
 ) : ViewModel() {
 
@@ -34,10 +36,10 @@ class PlacesViewModel(
 
     val uiState: StateFlow<PlacesUiState> = combine(
         placeRepository.observePlaces(),
-        placeRepository.observeLabels(),
+        categoryRepository.observeCustomCategories(),
         taskRepository.observeTasks(),
         selectedLabel,
-    ) { places, labelChoices, tasks, selected ->
+    ) { places, customCategories, tasks, selected ->
         val counts = tasks
             .filter { !it.done }
             .mapNotNull { it.location?.placeId }
@@ -52,7 +54,7 @@ class PlacesViewModel(
                 .sortedBy { it.kind.ordinal }
                 .map { SavedPlaceItem(it, counts[it.id] ?: 0) },
             usedLabels = used,
-            labelChoices = labelChoices,
+            customCategories = customCategories,
             selectedLabel = filter,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlacesUiState())
@@ -61,9 +63,19 @@ class PlacesViewModel(
         selectedLabel.value = label
     }
 
-    /** Dodaje nowe miejsce (`id == 0`) albo zapisuje zmiany istniejącego, razem z etykietami. */
-    fun savePlace(place: Place) {
-        viewModelScope.launch { placeRepository.savePlace(place) }
+    /**
+     * Dodaje nowe miejsce (`id == 0`) albo zapisuje zmiany istniejącego, razem z etykietami.
+     * Etykiety spoza wbudowanych kategorii ([builtInLabels]) trafiają do własnych kategorii,
+     * więc można ich potem użyć także przy wyborze miejsca dla zadania.
+     */
+    fun savePlace(place: Place, builtInLabels: List<String>) {
+        viewModelScope.launch {
+            val labels = place.labels.map { label ->
+                if (builtInLabels.any { it.equals(label, ignoreCase = true) }) label
+                else categoryRepository.addCustomCategory(label)
+            }
+            placeRepository.savePlace(place.copy(labels = labels))
+        }
     }
 
     fun deletePlace(id: Long) {

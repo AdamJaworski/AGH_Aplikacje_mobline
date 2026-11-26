@@ -41,7 +41,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apkmoblineprojekt.R
-import com.example.apkmoblineprojekt.data.model.PLACE_LABEL_MAX_LENGTH
+import com.example.apkmoblineprojekt.data.model.CUSTOM_CATEGORY_MAX_LENGTH
 import com.example.apkmoblineprojekt.data.model.Place
 import com.example.apkmoblineprojekt.data.model.PlaceKind
 import com.example.apkmoblineprojekt.ui.theme.BliskoColors
@@ -70,7 +70,7 @@ fun PlaceEditDialog(
         labels = if (isSelected(label)) labels.filterNot { it.equals(label, ignoreCase = true) } else labels + label
     }
     fun addCustom() {
-        val label = customLabel.trim().take(PLACE_LABEL_MAX_LENGTH)
+        val label = customLabel.trim().take(CUSTOM_CATEGORY_MAX_LENGTH)
         if (label.isEmpty()) return
         // „rodzina” → istniejąca „Rodzina”, żeby nie mnożyć wariantów tej samej etykiety.
         val existing = (labelChoices + labels).firstOrNull { it.equals(label, ignoreCase = true) } ?: label
@@ -132,7 +132,7 @@ fun PlaceEditDialog(
                 ) {
                     OutlinedTextField(
                         value = customLabel,
-                        onValueChange = { customLabel = it.take(PLACE_LABEL_MAX_LENGTH) },
+                        onValueChange = { customLabel = it.take(CUSTOM_CATEGORY_MAX_LENGTH) },
                         modifier = Modifier.weight(1f),
                         label = { Text(stringResource(R.string.place_label_custom)) },
                         singleLine = true,

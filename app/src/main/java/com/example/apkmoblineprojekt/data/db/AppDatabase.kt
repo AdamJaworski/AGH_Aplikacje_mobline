@@ -12,7 +12,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
- * Lokalna baza aplikacji – zadania, podzadania, notatki i miejsca przetrwają zamknięcie aplikacji
+ * Lokalna baza aplikacji – zadania, podzadania, notatki, miejsca i własne kategorie przetrwają zamknięcie aplikacji
  * i restart telefonu. Ustawienia są osobno, w DataStore (HLD §7).
  *
  * Przy zmianie schematu: podbić [version] i dodać migrację w [create].
@@ -24,6 +24,7 @@ import java.time.LocalTime
         NoteEntity::class,
         PlaceEntity::class,
         PlaceLabelEntity::class,
+        CustomCategoryEntity::class,
     ],
     version = 1,
     exportSchema = false,
@@ -33,6 +34,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
     abstract fun noteDao(): NoteDao
     abstract fun placeDao(): PlaceDao
+    abstract fun customCategoryDao(): CustomCategoryDao
 
     companion object {
         private const val NAME = "blisko.db"

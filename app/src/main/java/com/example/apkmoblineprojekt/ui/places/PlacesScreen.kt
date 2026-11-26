@@ -53,7 +53,9 @@ import com.example.apkmoblineprojekt.R
 import com.example.apkmoblineprojekt.data.SampleData
 import com.example.apkmoblineprojekt.data.model.LocationType
 import com.example.apkmoblineprojekt.data.model.Place
+import com.example.apkmoblineprojekt.data.model.PlaceCategory
 import com.example.apkmoblineprojekt.data.model.PlaceKind
+import com.example.apkmoblineprojekt.data.model.placeLabelChoices
 import com.example.apkmoblineprojekt.ui.components.BliskoCard
 import com.example.apkmoblineprojekt.ui.components.ChevronRight
 import com.example.apkmoblineprojekt.ui.components.CircleIconButton
@@ -76,7 +78,7 @@ import com.example.apkmoblineprojekt.ui.util.labelRes
 /** Lista zapisanych miejsc; kliknięcie karty otwiera edycję nazwy, adresu i etykiet. */
 @Composable
 fun PlacesRoute() {
-    val viewModel = appViewModel { PlacesViewModel(it.placeRepository, it.taskRepository) }
+    val viewModel = appViewModel { PlacesViewModel(it.placeRepository, it.placeCategoryRepository, it.taskRepository) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     // Miejsce w edycji: nowe (id == 0, z arkusza „Wybierz miejsce”) albo istniejące.
@@ -108,22 +110,27 @@ fun PlacesRoute() {
                     kind = PlaceKind.SAVED,
                     latitude = location.latitude,
                     longitude = location.longitude,
-                    // Nowe miejsce z filtrem „Sport” od razu dostaje tę etykietę.
-                    labels = listOfNotNull(state.selectedLabel),
+                    // Wybrana kategoria od razu staje się etykietą; przy aktywnym filtrze – także on.
+                    labels = listOfNotNull(
+                        name.takeIf { location.type == LocationType.CATEGORY },
+                        state.selectedLabel,
+                    ).distinctBy { it.lowercase() },
                 )
                 pickerOpen = false
             },
         )
     }
 
+    // Etykiety miejsc = nazwy kategorii: wbudowane (Apteka, Sklep spożywczy…) + własne użytkownika.
+    val builtInLabels = PlaceCategory.entries.map { stringResource(it.labelRes) }
     editing?.let { place ->
         key(place.id, place.name) {
             PlaceEditDialog(
                 initial = place,
-                labelChoices = state.labelChoices,
+                labelChoices = placeLabelChoices(builtInLabels, state.customCategories, state.usedLabels),
                 onDismiss = { editing = null },
                 onSave = {
-                    viewModel.savePlace(it)
+                    viewModel.savePlace(it, builtInLabels)
                     editing = null
                 },
                 onDelete = if (place.deletable) {
@@ -314,7 +321,7 @@ private fun PlacesScreenPreview() {
         PlacesScreen(
             PlacesUiState(
                 places = SampleData.places().mapIndexed { i, place -> SavedPlaceItem(place, 2 - i) },
-                usedLabels = listOf("Rodzina", "Sport"),
+                usedLabels = listOf("Apteka", "Siłownia"),
             ),
             {}, {}, {}, {},
         )

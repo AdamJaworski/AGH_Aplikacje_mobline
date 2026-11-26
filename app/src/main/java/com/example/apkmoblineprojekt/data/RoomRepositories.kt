@@ -1,5 +1,7 @@
 package com.example.apkmoblineprojekt.data
 
+import com.example.apkmoblineprojekt.data.db.CustomCategoryDao
+import com.example.apkmoblineprojekt.data.db.CustomCategoryEntity
 import com.example.apkmoblineprojekt.data.db.NoteDao
 import com.example.apkmoblineprojekt.data.db.NoteEntity
 import com.example.apkmoblineprojekt.data.db.PlaceDao
@@ -9,13 +11,13 @@ import com.example.apkmoblineprojekt.data.db.SubtaskEntity
 import com.example.apkmoblineprojekt.data.db.TaskDao
 import com.example.apkmoblineprojekt.data.db.TaskEntity
 import com.example.apkmoblineprojekt.data.db.TaskWithSubtasks
+import com.example.apkmoblineprojekt.data.model.CUSTOM_CATEGORY_MAX_LENGTH
 import com.example.apkmoblineprojekt.data.model.DEFAULT_RADIUS_METERS
 import com.example.apkmoblineprojekt.data.model.Note
 import com.example.apkmoblineprojekt.data.model.Place
 import com.example.apkmoblineprojekt.data.model.Subtask
 import com.example.apkmoblineprojekt.data.model.Task
 import com.example.apkmoblineprojekt.data.model.TaskLocation
-import com.example.apkmoblineprojekt.data.model.placeLabelChoices
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -47,8 +49,6 @@ class RoomNoteRepository(private val dao: NoteDao) : NoteRepository {
 class RoomPlaceRepository(private val dao: PlaceDao) : PlaceRepository {
     override fun observePlaces(): Flow<List<Place>> = dao.observeAll().map { list -> list.map { it.toModel() } }
 
-    override fun observeLabels(): Flow<List<String>> = dao.observeUsedLabels().map(::placeLabelChoices)
-
     override suspend fun savePlace(place: Place): Long = dao.save(
         PlaceEntity(
             id = place.id,
@@ -62,6 +62,23 @@ class RoomPlaceRepository(private val dao: PlaceDao) : PlaceRepository {
     )
 
     override suspend fun deletePlace(id: Long) = dao.delete(id)
+}
+
+class RoomPlaceCategoryRepository(
+    private val dao: CustomCategoryDao,
+    private val nowMillis: () -> Long = System::currentTimeMillis,
+) : PlaceCategoryRepository {
+    override fun observeCustomCategories(): Flow<List<String>> = dao.observeNames()
+
+    override suspend fun addCustomCategory(name: String): String {
+        val trimmed = name.trim().take(CUSTOM_CATEGORY_MAX_LENGTH)
+        require(trimmed.isNotEmpty()) { "Pusta nazwa kategorii" }
+        dao.find(trimmed)?.let { return it }
+        dao.insert(CustomCategoryEntity(trimmed, nowMillis()))
+        return trimmed
+    }
+
+    override suspend fun deleteCustomCategory(name: String) = dao.delete(name)
 }
 
 // --- Mapowanie encja ↔ model ---

@@ -30,12 +30,18 @@ interface NoteRepository {
 interface PlaceRepository {
     fun observePlaces(): Flow<List<Place>>
 
-    /** Etykiety do wyboru: gotowe ([com.example.apkmoblineprojekt.data.model.PresetPlaceLabels]) i własne, już użyte. */
-    fun observeLabels(): Flow<List<String>>
-
     /** Wstawia miejsce z `id == 0` albo nadpisuje istniejące (razem z etykietami). Zwraca id. */
     suspend fun savePlace(place: Place): Long
     suspend fun deletePlace(id: Long)
+}
+
+/** Własne kategorie miejsc użytkownika – uzupełniają wbudowane [PlaceCategory]. */
+interface PlaceCategoryRepository {
+    fun observeCustomCategories(): Flow<List<String>>
+
+    /** Dodaje kategorię; jeśli taka już jest (bez względu na wielkość liter), zwraca istniejącą nazwę. */
+    suspend fun addCustomCategory(name: String): String
+    suspend fun deleteCustomCategory(name: String)
 }
 
 /** Docelowo: Overpass API (kategorie) + Geocoder (adresy). */

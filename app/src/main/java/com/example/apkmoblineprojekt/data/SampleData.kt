@@ -99,7 +99,7 @@ object SampleData {
     fun places(): List<Place> = listOf(
         Place(HOME_ID, "Dom", "ul. Słoneczna 18", PlaceKind.HOME),
         Place(WORK_ID, "Praca", "ul. Domaniewska 37", PlaceKind.WORK),
-        Place(MOM_ID, "Mama", "ul. Lipowa 4", PlaceKind.SAVED, labels = listOf("Rodzina")),
+        Place(MOM_ID, "Mama", "ul. Lipowa 4", PlaceKind.SAVED, labels = listOf("Siłownia")),
     )
 
     val nearbyPlaces: List<NearbyPlace> = listOf(

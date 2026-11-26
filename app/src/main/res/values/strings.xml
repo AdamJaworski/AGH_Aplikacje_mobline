@@ -101,6 +101,42 @@
     <string name="category_post_office">Poczta</string>
     <string name="category_atm">Bankomat</string>
     <string name="category_other">Inne</string>
+    <string name="category_convenience">Sklep osiedlowy</string>
+    <string name="category_convenience_short">Osiedlowy</string>
+    <string name="category_bakery">Piekarnia</string>
+    <string name="category_drugstore">Drogeria</string>
+    <string name="category_clothes">Sklep odzieżowy</string>
+    <string name="category_clothes_short">Odzież</string>
+    <string name="category_electronics">Sklep RTV/AGD</string>
+    <string name="category_electronics_short">RTV/AGD</string>
+    <string name="category_bookstore">Księgarnia</string>
+    <string name="category_florist">Kwiaciarnia</string>
+    <string name="category_pet_shop">Sklep zoologiczny</string>
+    <string name="category_pet_shop_short">Zoologiczny</string>
+    <string name="category_cafe">Kawiarnia</string>
+    <string name="category_restaurant">Restauracja</string>
+    <string name="category_bank">Bank</string>
+    <string name="category_doctor">Przychodnia</string>
+    <string name="category_dentist">Dentysta</string>
+    <string name="category_veterinary">Weterynarz</string>
+    <string name="category_gym">Siłownia</string>
+    <string name="category_library">Biblioteka</string>
+    <string name="category_hairdresser">Fryzjer</string>
+    <string name="category_laundry">Pralnia</string>
+    <string name="category_fuel">Stacja paliw</string>
+    <string name="category_fuel_short">Paliwo</string>
+    <string name="category_car_repair">Warsztat samochodowy</string>
+    <string name="category_car_repair_short">Warsztat</string>
+    <string name="category_car_wash">Myjnia</string>
+    <string name="category_parking">Parking</string>
+    <string name="category_custom_badge">Własna</string>
+    <string name="categories_title">Kategorie miejsc</string>
+    <string name="categories_search">Szukaj lub wpisz nową kategorię</string>
+    <string name="categories_builtin">Wbudowane</string>
+    <string name="categories_custom">Twoje kategorie</string>
+    <string name="categories_add">Dodaj „%1$s”</string>
+    <string name="categories_empty">Brak pasujących kategorii.</string>
+    <string name="cd_delete_category">Usuń kategorię %1$s</string>
 
     <!-- Notatki -->
     <string name="notes_eyebrow">TWOJE ZAPISKI</string>
@@ -127,7 +163,7 @@
     <string name="place_name">Nazwa</string>
     <string name="place_address">Adres</string>
     <string name="place_labels">Etykiety</string>
-    <string name="place_labels_hint">Wybierz z listy albo dodaj własną.</string>
+    <string name="place_labels_hint">Np. Apteka, Sklep – wybierz z listy albo dodaj własną.</string>
     <string name="place_label_custom">Własna etykieta</string>
     <string name="place_delete">Usuń miejsce</string>
 

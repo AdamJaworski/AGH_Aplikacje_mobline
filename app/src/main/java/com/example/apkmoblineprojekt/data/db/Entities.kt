@@ -116,3 +116,10 @@ data class PlaceWithLabels(
     @Relation(parentColumn = "id", entityColumn = "placeId")
     val labels: List<PlaceLabelEntity>,
 )
+
+/** Własna kategoria miejsca dodana przez użytkownika (wbudowane są w [com.example.apkmoblineprojekt.data.model.PlaceCategory]). */
+@Entity(tableName = "custom_categories")
+data class CustomCategoryEntity(
+    @PrimaryKey val name: String,
+    val createdAt: Long,
+)

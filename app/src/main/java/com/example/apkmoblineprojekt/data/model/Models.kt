@@ -52,7 +52,13 @@ data class TaskLocation(
     val longitude: Double? = null,
 )
 
-/** Zamknięta lista kategorii (HLD §6), każda mapowana na tag OpenStreetMap. */
+/**
+ * Wbudowane kategorie miejsc (HLD §6), każda mapowana na tag OpenStreetMap. Oprócz nich użytkownik
+ * może dodać własne kategorie ([com.example.apkmoblineprojekt.data.PlaceCategoryRepository]) – zadanie z taką kategorią ma
+ * `TaskLocation(type = CATEGORY, category = null, name = <nazwa kategorii>)`.
+ *
+ * Room zapisuje wartości po nazwie – nowe kategorie można dopisywać, ale nie zmieniać nazw istniejących.
+ */
 enum class PlaceCategory(val osmTag: String) {
     GROCERY("shop=supermarket"),
     PHARMACY("amenity=pharmacy"),
@@ -60,7 +66,32 @@ enum class PlaceCategory(val osmTag: String) {
     HARDWARE_STORE("shop=hardware"),
     POST_OFFICE("amenity=post_office"),
     ATM("amenity=atm"),
+    CONVENIENCE("shop=convenience"),
+    BAKERY("shop=bakery"),
+    DRUGSTORE("shop=chemist"),
+    CLOTHES("shop=clothes"),
+    ELECTRONICS("shop=electronics"),
+    BOOKSTORE("shop=books"),
+    FLORIST("shop=florist"),
+    PET_SHOP("shop=pet"),
+    CAFE("amenity=cafe"),
+    RESTAURANT("amenity=restaurant"),
+    BANK("amenity=bank"),
+    DOCTOR("amenity=doctors"),
+    DENTIST("amenity=dentist"),
+    VETERINARY("amenity=veterinary"),
+    GYM("leisure=fitness_centre"),
+    LIBRARY("amenity=library"),
+    HAIRDRESSER("shop=hairdresser"),
+    LAUNDRY("shop=dry_cleaning"),
+    FUEL("amenity=fuel"),
+    CAR_REPAIR("shop=car_repair"),
+    CAR_WASH("amenity=car_wash"),
+    PARKING("amenity=parking"),
 }
+
+/** Maksymalna długość nazwy własnej kategorii. */
+const val CUSTOM_CATEGORY_MAX_LENGTH = 30
 
 enum class PlaceKind { HOME, WORK, SAVED }
 
@@ -71,19 +102,16 @@ data class Place(
     val kind: PlaceKind,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    /** Etykiety nadane przez użytkownika (z listy [PresetPlaceLabels] albo własne). */
+    /** Etykiety miejsca – nazwy kategorii (np. „Apteka”) albo własne. */
     val labels: List<String> = emptyList(),
 )
 
-/** Gotowe etykiety miejsc do wyboru. Własne etykiety użytkownika dochodzą do listy po pierwszym użyciu. */
-val PresetPlaceLabels = listOf("Rodzina", "Znajomi", "Zakupy", "Jedzenie", "Sport", "Zdrowie", "Nauka", "Rozrywka", "Usługi")
-
-/** Maksymalna długość etykiety miejsca. */
-const val PLACE_LABEL_MAX_LENGTH = 24
-
-/** Gotowe etykiety + etykiety już używane (bez duplikatów, bez rozróżniania wielkości liter). */
-fun placeLabelChoices(used: Collection<String>): List<String> =
-    (PresetPlaceLabels + used.sortedBy { it.lowercase() }).distinctBy { it.lowercase() }
+/**
+ * Etykiety do wyboru dla zapisanego miejsca: nazwy wbudowanych kategorii, potem własne kategorie
+ * i inne użyte etykiety (bez duplikatów, bez rozróżniania wielkości liter).
+ */
+fun placeLabelChoices(builtIn: List<String>, custom: Collection<String>, used: Collection<String>): List<String> =
+    (builtIn + (custom + used).sortedBy { it.lowercase() }).distinctBy { it.lowercase() }
 
 /** Wynik wyszukiwania „W pobliżu”. */
 data class NearbyPlace(

@@ -2,6 +2,7 @@ package com.example.apkmoblineprojekt.data.db
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -80,10 +81,6 @@ abstract class PlaceDao {
     @Query("SELECT * FROM places ORDER BY id")
     abstract fun observeAll(): Flow<List<PlaceWithLabels>>
 
-    /** Wszystkie etykiety używane przez co najmniej jedno miejsce. */
-    @Query("SELECT DISTINCT label FROM place_labels ORDER BY label COLLATE NOCASE")
-    abstract fun observeUsedLabels(): Flow<List<String>>
-
     @Insert
     abstract suspend fun insert(place: PlaceEntity): Long
 
@@ -111,4 +108,20 @@ abstract class PlaceDao {
         insertLabels(labels.mapIndexed { index, label -> PlaceLabelEntity(id, label, index) })
         return id
     }
+}
+
+@Dao
+abstract class CustomCategoryDao {
+    @Query("SELECT name FROM custom_categories ORDER BY name COLLATE NOCASE")
+    abstract fun observeNames(): Flow<List<String>>
+
+    /** Istniejąca kategoria (także inną wielkością liter) zostaje bez zmian. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insert(category: CustomCategoryEntity)
+
+    @Query("SELECT name FROM custom_categories WHERE name = :name COLLATE NOCASE LIMIT 1")
+    abstract suspend fun find(name: String): String?
+
+    @Query("DELETE FROM custom_categories WHERE name = :name")
+    abstract suspend fun delete(name: String)
 }

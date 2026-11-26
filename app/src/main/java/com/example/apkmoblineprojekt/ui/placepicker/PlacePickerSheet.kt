@@ -22,9 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.LocationOn
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,7 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +67,7 @@ import com.example.apkmoblineprojekt.ui.components.SheetHeader
 import com.example.apkmoblineprojekt.ui.components.SheetPrimaryButton
 import com.example.apkmoblineprojekt.ui.theme.BliskoColors
 import com.example.apkmoblineprojekt.ui.theme.BliskoText
+import com.example.apkmoblineprojekt.ui.util.CustomCategoryIcon
 import com.example.apkmoblineprojekt.ui.util.appViewModel
 import com.example.apkmoblineprojekt.ui.util.formatDistance
 import com.example.apkmoblineprojekt.ui.util.hhmm
@@ -77,7 +76,6 @@ import com.example.apkmoblineprojekt.ui.util.shortLabelRes
 import kotlinx.coroutines.launch
 
 private val QuickCategories = listOf(PlaceCategory.GROCERY, PlaceCategory.PHARMACY, PlaceCategory.PARCEL_LOCKER)
-private val OtherCategories = PlaceCategory.entries - QuickCategories.toSet()
 
 /** Arkusz „Wybierz miejsce”: wyszukiwarka, mapa, kategorie, lista „W pobliżu”. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,7 +86,7 @@ fun PlacePickerSheet(
     onConfirm: (TaskLocation) -> Unit,
 ) {
     val viewModel = appViewModel(key = "placePicker") {
-        PlacePickerViewModel(it.placeSearchRepository, it.settingsRepository, it.geocodingRepository)
+        PlacePickerViewModel(it.placeSearchRepository, it.settingsRepository, it.geocodingRepository, it.placeCategoryRepository)
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.start(initial) }
@@ -120,6 +118,9 @@ fun PlacePickerSheet(
             onQueryChange = viewModel::onQueryChange,
             onSubmitQuery = viewModel::submitQuery,
             onSelectCategory = viewModel::selectCategory,
+            onSelectCustomCategory = viewModel::selectCustomCategory,
+            onAddCustomCategory = viewModel::addCustomCategory,
+            onDeleteCustomCategory = viewModel::deleteCustomCategory,
             onSelectNearby = viewModel::selectNearby,
             onLocateMe = viewModel::locateMe,
         )
@@ -134,6 +135,9 @@ fun PlacePickerContent(
     onQueryChange: (String) -> Unit,
     onSubmitQuery: () -> Unit,
     onSelectCategory: (PlaceCategory) -> Unit,
+    onSelectCustomCategory: (String) -> Unit,
+    onAddCustomCategory: (String) -> Unit,
+    onDeleteCustomCategory: (String) -> Unit,
     onSelectNearby: (NearbyPlace) -> Unit,
     onLocateMe: () -> Unit,
 ) {
@@ -166,7 +170,7 @@ fun PlacePickerContent(
             )
             GeocodeStatus(state)
             PickerMap(state, onLocateMe)
-            CategoryRow(state, onSelectCategory)
+            CategoryRow(state, onSelectCategory, onSelectCustomCategory, onAddCustomCategory, onDeleteCustomCategory)
             SectionHeading(
                 title = stringResource(R.string.picker_nearby),
                 trailing = if (state.searching) {
@@ -258,7 +262,13 @@ private fun PickerMap(state: PlacePickerUiState, onLocateMe: () -> Unit) {
 }
 
 @Composable
-private fun CategoryRow(state: PlacePickerUiState, onSelect: (PlaceCategory) -> Unit) {
+private fun CategoryRow(
+    state: PlacePickerUiState,
+    onSelect: (PlaceCategory) -> Unit,
+    onSelectCustom: (String) -> Unit,
+    onAddCustom: (String) -> Unit,
+    onDeleteCustom: (String) -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -274,32 +284,45 @@ private fun CategoryRow(state: PlacePickerUiState, onSelect: (PlaceCategory) -> 
                 modifier = Modifier.weight(1f),
             )
         }
-        var otherMenu by remember { mutableStateOf(false) }
-        val other = state.category?.takeIf { it in OtherCategories }
-        Box(Modifier.weight(1f)) {
-            CategoryTile(
-                icon = other?.icon ?: Icons.Outlined.LocationOn,
-                label = other?.let { stringResource(it.shortLabelRes) } ?: stringResource(R.string.category_other),
-                selected = other != null,
-                onClick = { otherMenu = true },
-                modifier = Modifier.fillMaxWidth(),
+        // „Inne” – pełna lista kategorii (wbudowane + własne) i dodawanie nowych.
+        var dialogOpen by rememberSaveable { mutableStateOf(false) }
+        val other = state.category?.takeIf { it !in QuickCategories }
+        val custom = state.customCategory
+        CategoryTile(
+            icon = when {
+                other != null -> other.icon
+                custom != null -> CustomCategoryIcon
+                else -> Icons.Outlined.MoreHoriz
+            },
+            label = when {
+                other != null -> stringResource(other.shortLabelRes)
+                custom != null -> custom
+                else -> stringResource(R.string.category_other)
+            },
+            selected = other != null || custom != null,
+            onClick = { dialogOpen = true },
+            modifier = Modifier.weight(1f),
+        )
+        if (dialogOpen) {
+            CategoriesDialog(
+                selectedCategory = state.category,
+                selectedCustom = custom,
+                customCategories = state.customCategories,
+                onDismiss = { dialogOpen = false },
+                onSelectCategory = {
+                    onSelect(it)
+                    dialogOpen = false
+                },
+                onSelectCustom = {
+                    onSelectCustom(it)
+                    dialogOpen = false
+                },
+                onAddCustom = {
+                    onAddCustom(it)
+                    dialogOpen = false
+                },
+                onDeleteCustom = onDeleteCustom,
             )
-            DropdownMenu(
-                expanded = otherMenu,
-                onDismissRequest = { otherMenu = false },
-                containerColor = BliskoColors.Card,
-            ) {
-                OtherCategories.forEach { category ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(category.shortLabelRes)) },
-                        leadingIcon = { Icon(category.icon, null) },
-                        onClick = {
-                            onSelect(category)
-                            otherMenu = false
-                        },
-                    )
-                }
-            }
         }
     }
 }

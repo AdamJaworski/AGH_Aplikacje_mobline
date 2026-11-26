@@ -107,10 +107,10 @@ AI tylko proponuje – użytkownik akceptuje sugestię jednym kliknięciem. `AiC
 }
 ```
 
-- Kategorie to zamknięta lista w aplikacji (`grocery`, `pharmacy`, `hardware_store`, `parcel_locker`, `post_office`, `atm`), każda zmapowana na tag OpenStreetMap (np. `shop=hardware`).
+- Wbudowane kategorie (ok. 30: sklep spożywczy, apteka, paczkomat, piekarnia, drogeria, kawiarnia, bank, przychodnia, siłownia, stacja paliw…) są zmapowane na tagi OpenStreetMap (np. `shop=hardware`). Użytkownik może dodać własne kategorie – wyszukujemy je po nazwie.
 - Klucz API w `local.properties` → `BuildConfig`. Wystarcza w projekcie zaliczeniowym; w publicznej aplikacji klucz musiałby siedzieć na serwerze.
 - Bez sieci przycisk AI jest nieaktywny – resztę zadania wypełnia się ręcznie.
-- W wyborze miejsca widoczne są kategorie Sklep, Apteka, Paczkomat; „Inne” rozwija pozostałe. Lista „W pobliżu” pokazuje wyniki Overpass z odległością i godzinami otwarcia (tag `opening_hours`, jeśli jest).
+- W wyborze miejsca widoczne są kategorie Sklep, Apteka, Paczkomat; „Inne” otwiera pełną listę z wyszukiwarką i dodawaniem własnych kategorii. Lista „W pobliżu” pokazuje wyniki Overpass z odległością i godzinami otwarcia (tag `opening_hours`, jeśli jest).
 - Adres KONKRETNEGO_PUNKTU zamieniamy na współrzędne przez `Geocoder` Androida albo pinezkę na mapie.
 
 ## 7. Model danych (Room)
@@ -121,7 +121,8 @@ AI tylko proponuje – użytkownik akceptuje sugestię jednym kliknięciem. `AiC
 | `Note` | id, taskId?, date?, title, content, pinned, updatedAt |
 | `Place` | id, name, lat, lng, category?, kind (HOME/WORK/SAVED/POI) |
 | `TaskPlace` | taskId, placeId – punkty, dla których zarejestrowano strefy |
-| `PlaceLabel` | placeId, label, position – etykiety miejsca (gotowe z listy: Rodzina, Zakupy, Sport… albo własne) |
+| `PlaceLabel` | placeId, label, position – etykiety miejsca: nazwy kategorii (Apteka, Sklep spożywczy…) albo własne |
+| `CustomCategory` | name, createdAt – własne kategorie miejsc użytkownika (obok wbudowanych z tagami OSM) |
 
 Ustawienia (cisza nocna od–do, promień strefy, domyślne wyprzedzenie) trzymamy w DataStore, nie w Room.
 
