@@ -13,7 +13,7 @@ import com.example.apkmoblineprojekt.data.model.TaskLocation
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** Dane z makiety, przesunięte względem dzisiejszej daty. Do usunięcia po podpięciu Room. */
+/** Dane z makiety, przesunięte względem dzisiejszej daty – tylko do podglądów (@Preview) i testów. */
 object SampleData {
     const val HOME_ID = 1L
     const val WORK_ID = 2L
@@ -99,7 +99,7 @@ object SampleData {
     fun places(): List<Place> = listOf(
         Place(HOME_ID, "Dom", "ul. Słoneczna 18", PlaceKind.HOME),
         Place(WORK_ID, "Praca", "ul. Domaniewska 37", PlaceKind.WORK),
-        Place(MOM_ID, "Mama", "ul. Lipowa 4", PlaceKind.SAVED),
+        Place(MOM_ID, "Mama", "ul. Lipowa 4", PlaceKind.SAVED, labels = listOf("Rodzina")),
     )
 
     val nearbyPlaces: List<NearbyPlace> = listOf(

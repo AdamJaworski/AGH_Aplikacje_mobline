@@ -19,6 +19,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import com.example.apkmoblineprojekt.ui.components.PillChip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.LocationOn
@@ -66,18 +73,21 @@ import com.example.apkmoblineprojekt.ui.util.color
 import com.example.apkmoblineprojekt.ui.util.icon
 import com.example.apkmoblineprojekt.ui.util.labelRes
 
-/** [onOpenPlace] – szczegóły/edycja miejsca, do podpięcia (np. ustawienie DOM/PRACA na mapie). */
+/** Lista zapisanych miejsc; kliknięcie karty otwiera edycję nazwy, adresu i etykiet. */
 @Composable
-fun PlacesRoute(onOpenPlace: (Place) -> Unit) {
+fun PlacesRoute() {
     val viewModel = appViewModel { PlacesViewModel(it.placeRepository, it.taskRepository) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
+    // Miejsce w edycji: nowe (id == 0, z arkusza „Wybierz miejsce”) albo istniejące.
+    var editing by remember { mutableStateOf<Place?>(null) }
     val context = LocalContext.current
 
     PlacesScreen(
         state = state,
         onAddPlace = { pickerOpen = true },
-        onOpenPlace = onOpenPlace,
+        onOpenPlace = { editing = it },
+        onSelectLabel = viewModel::selectLabel,
         onLocateMe = { /* TODO: bieżąca lokalizacja na mapie */ },
     )
 
@@ -92,10 +102,40 @@ fun PlacesRoute(onOpenPlace: (Place) -> Unit) {
                 } else {
                     location.name
                 }
-                viewModel.addPlace(name)
+                editing = Place(
+                    name = name,
+                    address = location.address.orEmpty(),
+                    kind = PlaceKind.SAVED,
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    // Nowe miejsce z filtrem „Sport” od razu dostaje tę etykietę.
+                    labels = listOfNotNull(state.selectedLabel),
+                )
                 pickerOpen = false
             },
         )
+    }
+
+    editing?.let { place ->
+        key(place.id, place.name) {
+            PlaceEditDialog(
+                initial = place,
+                labelChoices = state.labelChoices,
+                onDismiss = { editing = null },
+                onSave = {
+                    viewModel.savePlace(it)
+                    editing = null
+                },
+                onDelete = if (place.deletable) {
+                    {
+                        viewModel.deletePlace(place.id)
+                        editing = null
+                    }
+                } else {
+                    null
+                },
+            )
+        }
     }
 }
 
@@ -104,6 +144,7 @@ fun PlacesScreen(
     state: PlacesUiState,
     onAddPlace: () -> Unit,
     onOpenPlace: (Place) -> Unit,
+    onSelectLabel: (String?) -> Unit,
     onLocateMe: () -> Unit,
 ) {
     LazyColumn(
@@ -143,6 +184,11 @@ fun PlacesScreen(
                 modifier = Modifier.padding(top = 16.dp, bottom = 3.dp),
             )
         }
+        if (state.usedLabels.isNotEmpty()) {
+            item {
+                LabelFilterRow(state.usedLabels, state.selectedLabel, onSelectLabel)
+            }
+        }
         items(state.places, key = { it.place.id }) { item ->
             PlaceCard(item, onClick = { onOpenPlace(item.place) })
         }
@@ -180,6 +226,9 @@ private fun PlaceCard(item: SavedPlaceItem, onClick: () -> Unit) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (item.place.labels.isNotEmpty()) {
+                    PlaceLabels(item.place.labels, Modifier.padding(top = 6.dp))
+                }
             }
             Box(
                 Modifier
@@ -199,6 +248,45 @@ private fun PlaceCard(item: SavedPlaceItem, onClick: () -> Unit) {
     }
 }
 
+/** Filtr listy po etykiecie: „Wszystkie” + etykiety nadane miejscom. */
+@Composable
+private fun LabelFilterRow(labels: List<String>, selected: String?, onSelect: (String?) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(bottom = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        PillChip(stringResource(R.string.places_filter_all), selected == null, { onSelect(null) })
+        labels.forEach { label ->
+            val isSelected = selected.equals(label, ignoreCase = true)
+            PillChip(label, isSelected, { onSelect(if (isSelected) null else label) })
+        }
+    }
+}
+
+/** Małe etykiety pod adresem na karcie miejsca. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlaceLabels(labels: List<String>, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        labels.forEach { label ->
+            Text(
+                label,
+                Modifier
+                    .background(BliskoColors.Badge, RoundedCornerShape(7.dp))
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
+                style = BliskoText.Small.copy(color = BliskoColors.Forest, fontSize = 8.5.sp),
+                maxLines = 1,
+            )
+        }
+    }
+}
 
 @Composable
 private fun AddPlaceButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -224,8 +312,11 @@ private fun AddPlaceButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 private fun PlacesScreenPreview() {
     BliskoTheme {
         PlacesScreen(
-            PlacesUiState(SampleData.places().mapIndexed { i, place -> SavedPlaceItem(place, 2 - i) }),
-            {}, {}, {},
+            PlacesUiState(
+                places = SampleData.places().mapIndexed { i, place -> SavedPlaceItem(place, 2 - i) },
+                usedLabels = listOf("Rodzina", "Sport"),
+            ),
+            {}, {}, {}, {},
         )
     }
 }

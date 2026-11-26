@@ -121,6 +121,15 @@
     <string name="places_one">%d miejsce</string>
     <string name="places_few">%d miejsca</string>
     <string name="places_many">%d miejsc</string>
+    <string name="places_filter_all">Wszystkie</string>
+    <string name="place_dialog_new">Nowe miejsce</string>
+    <string name="place_dialog_edit">Edytuj miejsce</string>
+    <string name="place_name">Nazwa</string>
+    <string name="place_address">Adres</string>
+    <string name="place_labels">Etykiety</string>
+    <string name="place_labels_hint">Wybierz z listy albo dodaj własną.</string>
+    <string name="place_label_custom">Własna etykieta</string>
+    <string name="place_delete">Usuń miejsce</string>
 
     <!-- Ustawienia -->
     <string name="settings_eyebrow">PREFERENCJE</string>
@@ -165,6 +174,7 @@
     <string name="cd_locate_me">Pokaż moją lokalizację</string>
     <string name="cd_add_note">Dodaj notatkę</string>
     <string name="cd_add_place">Dodaj miejsce</string>
+    <string name="cd_add_label">Dodaj etykietę</string>
     <string name="cd_pinned">Przypięta</string>
     <string name="cd_pin_note">Przypnij</string>
     <string name="cd_unpin_note">Odepnij</string>

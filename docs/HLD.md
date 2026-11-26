@@ -121,6 +121,7 @@ AI tylko proponuje – użytkownik akceptuje sugestię jednym kliknięciem. `AiC
 | `Note` | id, taskId?, date?, title, content, pinned, updatedAt |
 | `Place` | id, name, lat, lng, category?, kind (HOME/WORK/SAVED/POI) |
 | `TaskPlace` | taskId, placeId – punkty, dla których zarejestrowano strefy |
+| `PlaceLabel` | placeId, label, position – etykiety miejsca (gotowe z listy: Rodzina, Zakupy, Sport… albo własne) |
 
 Ustawienia (cisza nocna od–do, promień strefy, domyślne wyprzedzenie) trzymamy w DataStore, nie w Room.
 

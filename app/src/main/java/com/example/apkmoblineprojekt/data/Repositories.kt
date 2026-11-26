@@ -8,7 +8,7 @@ import com.example.apkmoblineprojekt.data.model.PlaceCategory
 import com.example.apkmoblineprojekt.data.model.Task
 import kotlinx.coroutines.flow.Flow
 
-/** Docelowo: Room + GeofenceHelper/AlarmScheduler przy zapisie (HLD §5). */
+/** Implementacja: Room ([RoomTaskRepository]) + dekoratory kalendarza i geofence (HLD §5). */
 interface TaskRepository {
     fun observeTasks(): Flow<List<Task>>
     suspend fun getTask(id: Long): Task?
@@ -26,9 +26,14 @@ interface NoteRepository {
     suspend fun deleteNote(id: Long)
 }
 
-/** Zapisane miejsca użytkownika: DOM, PRACA i inne. */
+/** Zapisane miejsca użytkownika: DOM, PRACA i inne, razem z etykietami. */
 interface PlaceRepository {
     fun observePlaces(): Flow<List<Place>>
+
+    /** Etykiety do wyboru: gotowe ([com.example.apkmoblineprojekt.data.model.PresetPlaceLabels]) i własne, już użyte. */
+    fun observeLabels(): Flow<List<String>>
+
+    /** Wstawia miejsce z `id == 0` albo nadpisuje istniejące (razem z etykietami). Zwraca id. */
     suspend fun savePlace(place: Place): Long
     suspend fun deletePlace(id: Long)
 }

@@ -71,7 +71,19 @@ data class Place(
     val kind: PlaceKind,
     val latitude: Double? = null,
     val longitude: Double? = null,
+    /** Etykiety nadane przez użytkownika (z listy [PresetPlaceLabels] albo własne). */
+    val labels: List<String> = emptyList(),
 )
+
+/** Gotowe etykiety miejsc do wyboru. Własne etykiety użytkownika dochodzą do listy po pierwszym użyciu. */
+val PresetPlaceLabels = listOf("Rodzina", "Znajomi", "Zakupy", "Jedzenie", "Sport", "Zdrowie", "Nauka", "Rozrywka", "Usługi")
+
+/** Maksymalna długość etykiety miejsca. */
+const val PLACE_LABEL_MAX_LENGTH = 24
+
+/** Gotowe etykiety + etykiety już używane (bez duplikatów, bez rozróżniania wielkości liter). */
+fun placeLabelChoices(used: Collection<String>): List<String> =
+    (PresetPlaceLabels + used.sortedBy { it.lowercase() }).distinctBy { it.lowercase() }
 
 /** Wynik wyszukiwania „W pobliżu”. */
 data class NearbyPlace(

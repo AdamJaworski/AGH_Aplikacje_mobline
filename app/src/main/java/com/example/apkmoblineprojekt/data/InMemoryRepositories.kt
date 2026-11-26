@@ -6,14 +6,16 @@ import com.example.apkmoblineprojekt.data.model.Note
 import com.example.apkmoblineprojekt.data.model.Place
 import com.example.apkmoblineprojekt.data.model.PlaceCategory
 import com.example.apkmoblineprojekt.data.model.Task
+import com.example.apkmoblineprojekt.data.model.placeLabelChoices
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.util.concurrent.atomic.AtomicLong
 
-// Implementacje tymczasowe – trzymają dane w pamięci procesu, żeby UI działało przed podpięciem Room.
+// Implementacje w pamięci procesu – do testów i podglądów. Aplikacja używa Room (RoomRepositories.kt).
 
 class InMemoryTaskRepository(initial: List<Task>) : TaskRepository {
     private val tasks = MutableStateFlow(initial)
@@ -72,6 +74,9 @@ class InMemoryPlaceRepository(initial: List<Place>) : PlaceRepository {
     private val nextId = AtomicLong((initial.maxOfOrNull { it.id } ?: 0) + 1)
 
     override fun observePlaces(): Flow<List<Place>> = places.asStateFlow()
+
+    override fun observeLabels(): Flow<List<String>> =
+        places.map { list -> placeLabelChoices(list.flatMap { it.labels }.toSet()) }
 
     override suspend fun savePlace(place: Place): Long {
         if (place.id == 0L) {

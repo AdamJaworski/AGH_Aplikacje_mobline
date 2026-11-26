@@ -112,7 +112,7 @@ fun BliskoApp(navController: NavHostController = rememberNavController()) {
                 )
             }
             composable(TopLevelDestination.PLACES.route) {
-                PlacesRoute(onOpenPlace = { /* TODO: szczegóły miejsca */ })
+                PlacesRoute()
             }
             composable(TopLevelDestination.SETTINGS.route) {
                 SettingsRoute()
