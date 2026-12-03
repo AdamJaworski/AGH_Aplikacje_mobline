@@ -28,7 +28,7 @@ Aplikacja na Androida (Kotlin) łączy kalendarz, notatki i przypomnienia: zadan
 | F3 | Lokalizacja zadania: KONKRETNY_PUNKT (pinezka / adres / miejsce z listy „W pobliżu”), KATEGORIA (np. apteka), DOM, PRACA lub inne zapisane miejsce. |
 | F4 | Użytkownik ustawia DOM i PRACA na mapie i może dodawać kolejne zapisane miejsca. |
 | F5 | AI proponuje podzadania i lokalizację; użytkownik akceptuje lub poprawia. |
-| F6 | Powiadomienie lokalizacyjne pojawia się po 60 s przebywania w strefie. |
+| F6 | Powiadomienie lokalizacyjne pojawia się zaraz po wejściu w strefę (zdarzenie ENTER). |
 | F7 | Z powiadomienia można: oznaczyć jako zrobione, odłożyć, otworzyć nawigację. |
 | F8 | Notatki można tworzyć dla dnia lub zadania, przypinać, filtrować i przeszukiwać. |
 | F9 | W Ustawieniach użytkownik ustawia ciszę nocną, domyślny promień strefy (300 m) i domyślne wyprzedzenie przypomnienia (15 min). |
@@ -88,11 +88,11 @@ Aplikacja nie śledzi użytkownika: rejestruje w systemie okręgi (geofence) wok
 1. **Zapis zadania z lokalizacją** – `TaskRepository` ustala punkty:
     - KONKRETNY_PUNKT, DOM, PRACA, inne zapisane miejsce → jeden punkt;
     - KATEGORIA → do 5 najbliższych miejsc wokół DOM i PRACA (Overpass, promień wyszukiwania 5 km), zapisanych w Room.
-2. **Rejestracja** – `GeofenceHelper` dodaje dla każdego punktu geofence o promieniu z ustawień (domyślnie 300 m), typ `DWELL`, `loiteringDelay = 60 s`. Id strefy: `task:<taskId>:<placeId>`.
-3. **Zdarzenie** – `GeofenceReceiver` dostaje DWELL, sprawdza w Room, że zadanie jest nadal aktywne i że ostatnie przypomnienie było > 4 h temu, nie trwa cisza nocna – wtedy pokazuje powiadomienie.
+2. **Rejestracja** – `GeofenceHelper` dodaje dla każdego punktu geofence o promieniu z ustawień (domyślnie 300 m), typ `ENTER` (`notificationResponsiveness = 0`). Id strefy: `task:<taskId>:<placeId>`.
+3. **Zdarzenie** – `GeofenceReceiver` dostaje ENTER, sprawdza w Room, że zadanie jest nadal aktywne i że ostatnie przypomnienie było > 4 h temu, nie trwa cisza nocna – wtedy pokazuje powiadomienie.
 4. **Sprzątanie** – oznaczenie zadania jako zrobione lub usunięcie go usuwa jego strefy; `BootReceiver` rejestruje wszystkie strefy ponownie po restarcie.
 
-DWELL 60 s odfiltrowuje przejazd obok sklepu, więc nie potrzebujemy Activity Recognition. Limit Androida to 100 geofence’ów na aplikację; przy przekroczeniu rejestrujemy zadania z najbliższym terminem. Dokładność geofencingu to ok. 100–200 m, a zdarzenie może przyjść z opóźnieniem do kilku minut.
+ENTER daje powiadomienie od razu po wejściu w strefę. Kosztem jest to, że przejazd obok sklepu też może je wywołać; limit jednego przypomnienia na 4 h ogranicza powtórki. Limit Androida to 100 geofence’ów na aplikację; przy przekroczeniu rejestrujemy zadania z najbliższym terminem. Dokładność geofencingu to ok. 100–200 m, a zdarzenie może przyjść z opóźnieniem do kilku minut.
 
 ## 6. AI i wyszukiwanie miejsc
 
@@ -155,7 +155,7 @@ Kotlin · Jetpack Compose (Material 3) · Navigation Compose · ViewModel + Coro
 2. Notatki.
 3. Przypomnienia czasowe i powiadomienia z akcjami.
 4. Miejsca: DOM/PRACA i inne zapisane, wybór punktu na mapie, Ustawienia.
-5. Geofencing dla punktów (DWELL, `BootReceiver`).
+5. Geofencing dla punktów (ENTER, `BootReceiver`).
 6. Kategorie miejsc przez Overpass.
 7. AI: podpowiedzi podzadań i lokalizacji.
 8. Testy na telefonie, prezentacja.

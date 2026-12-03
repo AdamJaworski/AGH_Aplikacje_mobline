@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.first
 import java.time.LocalTime
 
 /**
- * Odbiera zdarzenia DWELL (HLD §5 p. 3): pokazuje powiadomienie, jeśli zadanie jest nadal aktywne,
+ * Odbiera zdarzenia ENTER (HLD §5 p. 3): pokazuje powiadomienie, jeśli zadanie jest nadal aktywne,
  * ostatnie przypomnienie było ponad 4 h temu i nie trwa cisza nocna.
  */
 class GeofenceReceiver : BroadcastReceiver() {
@@ -25,7 +25,10 @@ class GeofenceReceiver : BroadcastReceiver() {
             Log.w(TAG, "Błąd geofencingu: ${GeofenceStatusCodes.getStatusCodeString(event.errorCode)}")
             return
         }
-        if (event.geofenceTransition != Geofence.GEOFENCE_TRANSITION_DWELL) return
+        // DWELL przyjmujemy też dla stref zarejestrowanych przez starszą wersję, zanim sync() je podmieni.
+        if (event.geofenceTransition != Geofence.GEOFENCE_TRANSITION_ENTER &&
+            event.geofenceTransition != Geofence.GEOFENCE_TRANSITION_DWELL
+        ) return
         val requestIds = event.triggeringGeofences.orEmpty().map { it.requestId }
         if (requestIds.isEmpty()) return
 

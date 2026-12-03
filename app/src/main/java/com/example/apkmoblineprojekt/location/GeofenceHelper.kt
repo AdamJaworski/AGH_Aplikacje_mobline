@@ -14,7 +14,8 @@ import com.google.android.gms.location.LocationServices
 
 /**
  * Rejestruje strefy z [GeofenceStore] w systemowym geofencingu (HLD §5 p. 2):
- * typ DWELL, `loiteringDelay = 60 s`, promień z zadania. Aplikacja sama nie odpytuje GPS (N1).
+ * typ ENTER (powiadomienie od razu po wejściu w strefę), promień z zadania.
+ * Aplikacja sama nie odpytuje GPS (N1).
  *
  * [sync] zawsze odtwarza pełny zestaw stref ze [store] – jest idempotentne, więc wołamy je
  * po każdej zmianie zadania, po restarcie telefonu i po nadaniu uprawnień.
@@ -47,7 +48,7 @@ class GeofenceHelper(
         client.removeGeofences(pendingIntent).addOnCompleteListener {
             if (zones.isEmpty()) return@addOnCompleteListener
             val request = GeofencingRequest.Builder()
-                .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_DWELL)
+                .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_ENTER)
                 .addGeofences(zones.map { it.toGeofence() })
                 .build()
             try {
@@ -68,14 +69,17 @@ class GeofenceHelper(
     private fun GeofenceZone.toGeofence(): Geofence = Geofence.Builder()
         .setRequestId(requestId)
         .setCircularRegion(latitude, longitude, radiusMeters.toFloat())
-        .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_DWELL)
-        .setLoiteringDelay(LOITERING_DELAY_MS)
+        .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER)
+        .setNotificationResponsiveness(NOTIFICATION_RESPONSIVENESS_MS)
         .setExpirationDuration(Geofence.NEVER_EXPIRE)
         .build()
 
     companion object {
         private const val TAG = "GeofenceHelper"
-        /** F6: powiadomienie po 60 s przebywania w strefie. */
-        const val LOITERING_DELAY_MS = 60_000
+        /**
+         * F6: zdarzenie bez celowego opóźniania przez system. W tle Android i tak sprawdza
+         * położenie co kilka minut (limity lokalizacji w tle od Androida 8).
+         */
+        const val NOTIFICATION_RESPONSIVENESS_MS = 0
     }
 }

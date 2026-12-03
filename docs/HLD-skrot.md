@@ -20,7 +20,7 @@ Nawigacja: dolny pasek **Kalendarz · Notatki · Miejsca · Ustawienia**. Edytor
 
 1. Przy zapisie zadania z lokalizacją aplikacja ustala punkty: miejsce wybrane z listy „W pobliżu” lub zapisane (Dom, Praca…) albo – dla samej kategorii – do 5 najbliższych punktów wokół Domu i Pracy (OpenStreetMap / Overpass).
 2. Dla każdego punktu rejestruje w Androidzie geofence (okrąg o domyślnym promieniu z ustawień – 300 m). Aplikacja nie śledzi GPS – budzi ją system.
-3. Geofence ma typ **DWELL** z opóźnieniem 60 s, więc przejazd obok sklepu nie wywoła powiadomienia.
+3. Geofence ma typ **ENTER**, więc powiadomienie przychodzi zaraz po wejściu w strefę (bez czekania 60 s).
 4. Po zdarzeniu aplikacja sprawdza, czy zadanie jest jeszcze aktywne, czy nie przypominała o nim w ostatnich 4 h i czy nie trwa cisza nocna, potem pokazuje powiadomienie.
 5. Po zrobieniu zadania jego geofence’y są usuwane; po restarcie telefonu – rejestrowane ponownie.
 
